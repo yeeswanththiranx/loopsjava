@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Switch Case &amp; Loops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FFFFFF; --bg-soft: #FAF9F7; --ink: #1C1917; --ink-soft: #57534E;
+    --rule: #E7E4DF; --coffee: #4A2E22; --amber: #C17817; --amber-light: #F3E3CB;
+    --code-bg: #1C1917; --code-ink: #F3E3CB; --green: #2F7A45; --red: #B3452C; --radius: 10px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{ font-family:'Inter', sans-serif; background:var(--bg); color:var(--ink); overflow:hidden; }
+  .deck{ height:100vh; display:flex; flex-direction:column; }
+
+  .topbar{ display:flex; align-items:center; gap:16px; padding:16px 32px; border-bottom:1px solid var(--rule); background:var(--bg); z-index:10; }
+  .brand{ font-family:'JetBrains Mono', monospace; font-weight:600; font-size:13px; letter-spacing:0.06em; color:var(--coffee); text-transform:uppercase; white-space:nowrap; }
+  .cup{ width:26px; height:24px; flex-shrink:0; }
+  .cup svg{width:100%; height:100%; display:block;}
+  .track{ flex:1; height:6px; background:var(--rule); border-radius:99px; position:relative; overflow:hidden; }
+  .track-fill{ position:absolute; left:0; top:0; bottom:0; width:0%; background:linear-gradient(90deg, var(--amber), var(--coffee)); border-radius:99px; transition:width .5s cubic-bezier(.65,0,.35,1); }
+  .counter{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink-soft); white-space:nowrap; min-width:52px; text-align:right; }
+
+  .stage{ flex:1; position:relative; overflow:hidden; }
+  .slide{ position:absolute; inset:0; padding:46px 84px 30px; display:flex; flex-direction:column; justify-content:center; opacity:0; transform:translateX(24px); transition:opacity .45s ease, transform .45s ease; pointer-events:none; overflow-y:auto; }
+  .slide.active{ opacity:1; transform:translateX(0); pointer-events:auto; }
+  .eyebrow{ font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--amber); margin-bottom:8px; }
+  h1{ font-size:36px; font-weight:800; letter-spacing:-0.01em; line-height:1.15; margin-bottom:6px; color:var(--coffee); }
+  h2{ font-size:26px; font-weight:800; letter-spacing:-0.01em; margin-bottom:14px; color:var(--coffee); }
+  .sub{ font-size:15px; color:var(--ink-soft); margin-bottom:20px; max-width:640px; line-height:1.55; }
+  p.body-text{ font-size:14.5px; line-height:1.65; color:var(--ink); max-width:760px; margin-bottom:10px; }
+  .content-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:32px; align-items:start; }
+  .content-grid.single{grid-template-columns:1fr;}
+
+  ul.detail-list{ list-style:none; max-width:720px; }
+  ul.detail-list li{ font-size:14px; line-height:1.6; color:var(--ink); padding:8px 0 8px 24px; position:relative; border-bottom:1px solid var(--rule); }
+  ul.detail-list li:last-child{border-bottom:none;}
+  ul.detail-list li::before{ content:"—"; position:absolute; left:0; color:var(--amber); font-weight:700; }
+  ul.detail-list li b{color:var(--coffee);}
+
+  .code{ background:var(--code-bg); color:var(--code-ink); font-family:'JetBrains Mono', monospace; font-size:13px; line-height:1.6; padding:16px 18px; border-radius:var(--radius); overflow-x:auto; white-space:pre; box-shadow:0 8px 24px -12px rgba(28,25,23,0.35); }
+  .code .cm{color:#8A8578;} .code .kw{color:#E8A857;} .code .str{color:#B8D8A8;} .code .fn{color:#F3E3CB;}
+
+  table{ width:100%; border-collapse:collapse; font-size:13px; max-width:760px; }
+  th{ font-family:'JetBrains Mono', monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.05em; text-align:left; color:#fff; background:var(--coffee); padding:8px 12px; }
+  th:first-child{border-radius:8px 0 0 0;} th:last-child{border-radius:0 8px 0 0;}
+  td{ padding:8px 12px; border-bottom:1px solid var(--rule); color:var(--ink); }
+  tr:nth-child(even) td{background:var(--bg-soft);}
+  td code{ font-family:'JetBrains Mono', monospace; background:var(--amber-light); color:var(--coffee); padding:2px 6px; border-radius:4px; font-size:11.5px; }
+  .inline-code{ font-family:'JetBrains Mono', monospace; background:var(--amber-light); color:var(--coffee); padding:2px 6px; border-radius:4px; font-size:12.5px; }
+
+  .callout{ border-left:3px solid var(--amber); background:var(--bg-soft); padding:12px 16px; border-radius:0 8px 8px 0; font-size:13px; line-height:1.55; color:var(--ink-soft); max-width:700px; margin-top:12px; }
+  .callout b{color:var(--coffee);}
+  .callout.warn{ border-left-color:#B3452C; } .callout.warn b{ color:#B3452C; }
+  .analogy{ background:var(--amber-light); border-radius:10px; padding:16px 20px; max-width:720px; margin-top:14px; }
+  .analogy .lbl{ font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700; color:var(--coffee); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px; }
+  .analogy p{ font-size:14px; line-height:1.6; color:var(--coffee); }
+
+  .title-slide{ justify-content:center; align-items:flex-start; }
+  .title-slide h1{font-size:44px;} .title-slide .sub{font-size:17px;}
+  .topics{ display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .topic-chip{ font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:600; padding:7px 13px; border:1.5px solid var(--coffee); border-radius:99px; color:var(--coffee); }
+
+  /* EXERCISE CARDS (idea only, no full answer) */
+  .ex-card{ background:var(--bg-soft); border:1px solid var(--rule); border-radius:12px; padding:14px 18px; margin-bottom:12px; max-width:780px; }
+  .ex-num{ font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700; color:var(--amber); margin-bottom:4px; }
+  .ex-text{ font-size:14px; color:var(--ink); line-height:1.55; margin-bottom:6px; }
+  .ex-hint{ font-size:12.5px; color:var(--ink-soft); font-style:italic; }
+  .ex-hint b{ color:var(--coffee); font-style:normal; }
+
+  /* QUIZ */
+  .quiz-q{ background:var(--bg-soft); border:1px solid var(--rule); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+  .quiz-q .qhead{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .quiz-q .qnum{ font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700; color:var(--amber); }
+  .quiz-q .qtext{ font-size:13.5px; font-weight:600; color:var(--ink); margin-bottom:8px; }
+  .options{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .opt{ font-family:'Inter', sans-serif; font-size:12.5px; text-align:left; background:#fff; border:1.5px solid var(--rule); border-radius:8px; padding:8px 12px; cursor:pointer; transition:all .15s ease; color:var(--ink); }
+  .opt:hover{ border-color:var(--amber); }
+  .opt.correct{ background:#E8F3EA; border-color:var(--green); color:var(--green); font-weight:600; }
+  .opt.wrong{ background:#FBEAE5; border-color:var(--red); color:var(--red); font-weight:600; }
+  .opt.disabled{ pointer-events:none; opacity:0.6; }
+  .opt.disabled.correct, .opt.disabled.wrong{ opacity:1; }
+  .qexplain{ display:none; margin-top:8px; padding:9px 13px; background:var(--amber-light); border-radius:6px; font-size:12px; color:var(--coffee); line-height:1.5; }
+  .qexplain.show{ display:block; }
+  .score-badge{ font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:700; background:var(--coffee); color:#fff; padding:8px 16px; border-radius:99px; display:inline-block; margin-top:8px; }
+
+  .navbar{ display:flex; align-items:center; justify-content:space-between; padding:12px 32px; border-top:1px solid var(--rule); }
+  .nav-btn{ font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:600; background:var(--coffee); color:#fff; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; transition:transform .15s ease, background .15s ease; letter-spacing:0.03em; }
+  .nav-btn:hover:not(:disabled){background:var(--amber); transform:translateY(-1px);}
+  .nav-btn:disabled{opacity:0.3; cursor:not-allowed;}
+  .nav-btn.ghost{background:transparent; color:var(--coffee); border:1.5px solid var(--rule);}
+  .dots{display:flex; gap:5px; flex-wrap:wrap; max-width:420px; justify-content:center;}
+  .dot{ width:6px; height:6px; border-radius:99px; background:var(--rule); cursor:pointer; transition:background .2s, transform .2s; }
+  .dot.active{background:var(--amber); transform:scale(1.5);}
+  .hint{ font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--ink-soft); opacity:0.6; }
+
+  @media (max-width:900px){
+    .content-grid{grid-template-columns:1fr;} .options{grid-template-columns:1fr;}
+    .slide{padding:30px 20px 18px;} h1{font-size:24px;} h2{font-size:19px;}
+    .title-slide h1{font-size:28px;} .brand span.full{display:none;}
+  }
+  @media (prefers-reduced-motion: reduce){ .slide{transition:none;} .track-fill{transition:none;} }
+</style>
+</head>
+<body>
+
+<div class="deck">
+  <div class="topbar">
+    <div class="brand">☕ <span class="full">Java — Switch &amp; Loops</span></div>
+    <div class="cup">
+      <svg viewBox="0 0 24 22" fill="none">
+        <path d="M2 6h16v9a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V6Z" stroke="#4A2E22" stroke-width="1.6"/>
+        <path d="M18 8h1.5a2.5 2.5 0 0 1 0 5H18" stroke="#4A2E22" stroke-width="1.6"/>
+        <path d="M6 2c0 1-1 1-1 2" stroke="#C17817" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M10 2c0 1-1 1-1 2" stroke="#C17817" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="track"><div class="track-fill" id="trackFill"></div></div>
+    <div class="counter" id="counter">01 / 22</div>
+  </div>
+
+  <div class="stage" id="stage">
+
+    <!-- 1 TITLE -->
+    <section class="slide title-slide active">
+      <div class="eyebrow">Beginner → Intermediate Session</div>
+      <h1>Switch Case &amp; Loops</h1>
+      <p class="sub">The switch statement, for/while/do-while loops, break &amp; continue — then 5 exercise ideas to try yourself, and a 15-question quiz.</p>
+      <div class="topics">
+        <div class="topic-chip">switch</div>
+        <div class="topic-chip">for loop</div>
+        <div class="topic-chip">while loop</div>
+        <div class="topic-chip">do-while loop</div>
+        <div class="topic-chip">5 Exercises</div>
+        <div class="topic-chip">15-Question Quiz</div>
+      </div>
+    </section>
+
+    <!-- 2 SWITCH CONCEPT -->
+    <section class="slide">
+      <div class="eyebrow">01 · Switch Statement</div>
+      <h2>What is a switch Statement?</h2>
+      <p class="body-text">A <span class="inline-code">switch</span> compares one variable against several possible fixed values — a cleaner alternative to a long chain of <span class="inline-code">if / else if</span>.</p>
+      <div class="analogy">
+        <div class="lbl">Simple Analogy</div>
+        <p>Think of a <b>TV remote with channel buttons</b>. You press one button (your variable's value) and it jumps straight to that channel (that case) — instead of checking "is it channel 1? is it channel 2?" one by one like <span class="inline-code">if/else</span> would.</p>
+      </div>
+    </section>
+
+    <!-- 3 SWITCH SYNTAX -->
+    <section class="slide">
+      <div class="eyebrow">01 · Switch Statement</div>
+      <h2>switch — Syntax &amp; Example</h2>
+      <div class="content-grid">
+        <div class="code"><span class="kw">int</span> day = <span class="str">3</span>;
+
+<span class="kw">switch</span> (day) {
+    <span class="kw">case</span> <span class="str">1</span>:
+        System.out.println(<span class="str">"Monday"</span>);
+        <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">2</span>:
+        System.out.println(<span class="str">"Tuesday"</span>);
+        <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="str">3</span>:
+        System.out.println(<span class="str">"Wednesday"</span>);
+        <span class="kw">break</span>;
+    <span class="kw">default</span>:
+        System.out.println(<span class="str">"Invalid day"</span>);
+}
+<span class="cm">// Output: Wednesday</span></div>
+        <ul class="detail-list">
+          <li>The value in <span class="inline-code">switch (day)</span> is compared against each <span class="inline-code">case</span> label in order.</li>
+          <li>Works with <span class="inline-code">int</span>, <span class="inline-code">char</span>, <span class="inline-code">String</span>, and enums.</li>
+          <li><span class="inline-code">default</span> is the fallback — similar to <span class="inline-code">else</span> — and runs when nothing matches.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 FALLTHROUGH -->
+    <section class="slide">
+      <div class="eyebrow">01 · Switch Statement</div>
+      <h2>Why break Matters — Fall-Through</h2>
+      <div class="content-grid">
+        <div class="code"><span class="kw">int</span> day = <span class="str">2</span>;
+
+<span class="kw">switch</span> (day) {
+    <span class="kw">case</span> <span class="str">1</span>:
+        System.out.println(<span class="str">"Monday"</span>);
+    <span class="kw">case</span> <span class="str">2</span>:
+        System.out.println(<span class="str">"Tuesday"</span>);
+    <span class="kw">case</span> <span class="str">3</span>:
+        System.out.println(<span class="str">"Wednesday"</span>);
+    <span class="kw">default</span>:
+        System.out.println(<span class="str">"Invalid day"</span>);
+}
+<span class="cm">// Output:
+// Tuesday
+// Wednesday
+// Invalid day   ← all printed! No break to stop it</span></div>
+        <div class="callout warn"><b>Watch out:</b> without <span class="inline-code">break</span>, execution "falls through" into every case below the matching one, running all of them until it hits a break or the end. This is sometimes intentional, but usually a bug.</div>
+      </div>
+    </section>
+
+    <!-- 5 MULTIPLE CASES ONE BLOCK -->
+    <section class="slide">
+      <div class="eyebrow">01 · Switch Statement</div>
+      <h2>Grouping Multiple Cases</h2>
+      <div class="content-grid">
+        <div class="code"><span class="kw">int</span> day = <span class="str">6</span>;
+
+<span class="kw">switch</span> (day) {
+    <span class="kw">case</span> <span class="str">6</span>:
+    <span class="kw">case</span> <span class="str">7</span>:
+        System.out.println(<span class="str">"Weekend"</span>);
+        <span class="kw">break</span>;
+    <span class="kw">default</span>:
+        System.out.println(<span class="str">"Weekday"</span>);
+}
+<span class="cm">// Output: Weekend</span></div>
+        <ul class="detail-list">
+          <li>Stacking <span class="inline-code">case</span> labels with no code between them intentionally uses fall-through — both <span class="inline-code">6</span> and <span class="inline-code">7</span> share the same block.</li>
+          <li>This is the one common, deliberate use of fall-through — grouping related values together.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 FOR LOOP -->
+    <section class="slide">
+      <div class="eyebrow">02 · Loops</div>
+      <h2>for Loop</h2>
+      <div class="content-grid">
+        <div>
+          <p class="body-text">Best when you <b>know how many times</b> you want to repeat something. All three parts — start, condition, update — live in one line.</p>
+          <div class="analogy">
+            <div class="lbl">Simple Analogy</div>
+            <p>Like setting a <b>countdown timer</b> before you start — you decide the starting point, the stopping point, and how much it changes each step, all up front.</p>
+          </div>
+        </div>
+        <div class="code"><span class="kw">for</span> (<span class="kw">int</span> i = <span class="str">1</span>; i &lt;= <span class="str">5</span>; i++) {
+    System.out.println(<span class="str">"Count: "</span> + i);
+}
+<span class="cm">// Runs 5 times: i = 1, 2, 3, 4, 5</span></div>
+      </div>
+    </section>
+
+    <!-- 7 WHILE LOOP -->
+    <section class="slide">
+      <div class="eyebrow">02 · Loops</div>
+      <h2>while Loop</h2>
+      <div class="content-grid">
+        <ul class="detail-list">
+          <li>Checks the condition <b>before</b> each iteration — if false on the first check, the body never runs.</li>
+          <li>Best when the number of repetitions is <b>not known in advance</b>.</li>
+          <li>You must update the condition variable yourself inside the loop, or you get an <b>infinite loop</b>.</li>
+        </ul>
+        <div class="code"><span class="kw">int</span> i = <span class="str">1</span>;
+<span class="kw">while</span> (i &lt;= <span class="str">5</span>) {
+    System.out.println(<span class="str">"Count: "</span> + i);
+    i++;
+}</div>
+      </div>
+    </section>
+
+    <!-- 8 DO-WHILE LOOP -->
+    <section class="slide">
+      <div class="eyebrow">02 · Loops</div>
+      <h2>do-while Loop</h2>
+      <div class="content-grid">
+        <ul class="detail-list">
+          <li>Checks the condition <b>after</b> each iteration — so the body always runs <b>at least once</b>.</li>
+          <li>Common for menu-driven programs: show the menu first, then decide whether to repeat.</li>
+        </ul>
+        <div class="code"><span class="kw">int</span> i = <span class="str">1</span>;
+<span class="kw">do</span> {
+    System.out.println(<span class="str">"Count: "</span> + i);
+    i++;
+} <span class="kw">while</span> (i &lt;= <span class="str">5</span>);</div>
+      </div>
+      <div class="callout"><b>for vs while vs do-while:</b> use <b>for</b> for a known count, <b>while</b> when unknown and possibly zero, <b>do-while</b> when it must run at least once.</div>
+    </section>
+
+    <!-- 9 BREAK & CONTINUE -->
+    <section class="slide">
+      <div class="eyebrow">03 · Loop Control</div>
+      <h2>break &amp; continue</h2>
+      <div class="content-grid">
+        <ul class="detail-list">
+          <li><b>break</b> — exits the loop entirely, immediately.</li>
+          <li><b>continue</b> — skips the rest of the current iteration, jumps to the next one.</li>
+        </ul>
+        <div class="code"><span class="kw">for</span> (<span class="kw">int</span> i = <span class="str">1</span>; i &lt;= <span class="str">10</span>; i++) {
+    <span class="kw">if</span> (i == <span class="str">6</span>) <span class="kw">break</span>;
+    <span class="kw">if</span> (i % <span class="str">2</span> == <span class="str">0</span>) <span class="kw">continue</span>;
+    System.out.println(i);
+}
+<span class="cm">// Output: 1, 3, 5</span></div>
+      </div>
+    </section>
+
+    <!-- 10 NESTED LOOPS -->
+    <section class="slide">
+      <div class="eyebrow">03 · Loop Control</div>
+      <h2>Nested Loops</h2>
+      <div class="content-grid">
+        <p class="body-text">A loop can contain another loop — the <b>inner loop completes fully</b> for every single iteration of the <b>outer loop</b>. Foundation for grids, tables, and pattern printing.</p>
+        <div class="code"><span class="kw">for</span> (<span class="kw">int</span> i = <span class="str">1</span>; i &lt;= <span class="str">3</span>; i++) {
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="str">1</span>; j &lt;= <span class="str">3</span>; j++) {
+        System.out.print(i + <span class="str">","</span> + j + <span class="str">"  "</span>);
+    }
+    System.out.println();
+}</div>
+      </div>
+    </section>
+
+    <!-- 11 EXERCISE INTRO -->
+    <section class="slide">
+      <div class="eyebrow">Practice</div>
+      <h2>5 Exercise Ideas</h2>
+      <p class="sub">Just the idea and a small hint for each — work out the full code yourself using switch, loops, break, and continue from today.</p>
+    </section>
+
+    <!-- 12 EXERCISE 1 -->
+    <section class="slide">
+      <div class="eyebrow">04 · Exercises</div>
+      <h2>Try It Yourself</h2>
+      <div class="ex-card">
+        <div class="ex-num">Exercise 1 — Day Name with Switch</div>
+        <div class="ex-text">Take a number from 1–7 and print the corresponding day name using a <span class="inline-code">switch</span> statement. Print "Invalid" for anything outside that range.</div>
+        <div class="ex-hint">Hint: <b>default</b> case handles the invalid input.</div>
+      </div>
+      <div class="ex-card">
+        <div class="ex-num">Exercise 2 — Multiplication Table</div>
+        <div class="ex-text">Given a number, print its multiplication table from 1 to 10 using a <span class="inline-code">for</span> loop.</div>
+        <div class="ex-hint">Hint: loop <b>i</b> from 1 to 10, print <b>number * i</b> each time.</div>
+      </div>
+    </section>
+
+    <!-- 13 EXERCISE 3 & 4 -->
+    <section class="slide">
+      <div class="eyebrow">04 · Exercises</div>
+      <h2>Try It Yourself (continued)</h2>
+      <div class="ex-card">
+        <div class="ex-num">Exercise 3 — Sum of Digits</div>
+        <div class="ex-text">Given a number like 4521, find the sum of its digits (4+5+2+1) using a <span class="inline-code">while</span> loop.</div>
+        <div class="ex-hint">Hint: <b>number % 10</b> gives the last digit; <b>number / 10</b> removes it.</div>
+      </div>
+      <div class="ex-card">
+        <div class="ex-num">Exercise 4 — Menu-Driven Calculator</div>
+        <div class="ex-text">Build a simple calculator that shows a menu (Add / Subtract / Multiply / Divide / Exit) and keeps asking until the user chooses Exit.</div>
+        <div class="ex-hint">Hint: this is a textbook use case for <b>do-while</b> — the menu must show at least once.</div>
+      </div>
+    </section>
+
+    <!-- 14 EXERCISE 5 -->
+    <section class="slide">
+      <div class="eyebrow">04 · Exercises</div>
+      <h2>Try It Yourself (continued)</h2>
+      <div class="ex-card">
+        <div class="ex-num">Exercise 5 — Prime Numbers in a Range</div>
+        <div class="ex-text">Print all prime numbers between 1 and 50 using nested loops — outer loop for each number, inner loop to test if it's divisible by anything besides 1 and itself.</div>
+        <div class="ex-hint">Hint: use <b>continue</b> in the outer loop the moment you find a divisor — no need to keep checking.</div>
+      </div>
+      <div class="callout">Try coding all five before checking your work against classmates — comparing different working solutions is one of the best ways to learn.</div>
+    </section>
+
+    <!-- 15 QUIZ INTRO -->
+    <section class="slide">
+      <div class="eyebrow">Final Check</div>
+      <h2>15-Question Quiz</h2>
+      <p class="sub">Click an option to see if you're right, plus a short explanation. Score updates live across three parts (5 questions each).</p>
+    </section>
+
+    <!-- 16 QUIZ PART 1 -->
+    <section class="slide">
+      <div class="eyebrow">Quiz · Q1–5 · Switch</div>
+      <h2>Quiz — Switch Statement</h2>
+      <div id="quiz-part1"></div>
+      <div class="score-badge">Score: <span id="score-part1">0</span> / 5</div>
+    </section>
+
+    <!-- 17 QUIZ PART 2 -->
+    <section class="slide">
+      <div class="eyebrow">Quiz · Q6–10 · Loops</div>
+      <h2>Quiz — for &amp; while Loops</h2>
+      <div id="quiz-part2"></div>
+      <div class="score-badge">Score: <span id="score-part2">0</span> / 5</div>
+    </section>
+
+    <!-- 18 QUIZ PART 3 -->
+    <section class="slide">
+      <div class="eyebrow">Quiz · Q11–15 · Loop Control</div>
+      <h2>Quiz — break, continue &amp; Nested Loops</h2>
+      <div id="quiz-part3"></div>
+      <div class="score-badge">Score: <span id="score-part3">0</span> / 5</div>
+    </section>
+
+    <!-- 19 FINAL SCORE -->
+    <section class="slide">
+      <div class="eyebrow">Results</div>
+      <h2>Your Total Score</h2>
+      <div class="score-badge" style="font-size:20px; padding:14px 28px;">Total: <span id="score-total">0</span> / 15</div>
+      <p class="body-text" style="margin-top:20px;">Go back through any quiz slide to review — explanations stay visible once answered.</p>
+    </section>
+
+    <!-- 20 WRAP UP -->
+    <section class="slide">
+      <div class="eyebrow">Session Complete</div>
+      <h2>What We Covered</h2>
+      <ul class="detail-list">
+        <li><b>switch</b> — comparing one value against multiple fixed cases, and why break matters.</li>
+        <li><b>for, while, do-while</b> — three loop types, each suited to a different situation.</li>
+        <li><b>break &amp; continue</b> — early exit and iteration skipping.</li>
+        <li><b>Nested loops</b> — the base pattern behind grids and tables.</li>
+        <li><b>Applied it all</b> — through 5 self-guided exercises and a 15-question quiz.</li>
+      </ul>
+      <div class="callout"><b>Next session:</b> Arrays — storing and looping through collections of data.</div>
+    </section>
+
+  </div>
+
+  <div class="navbar">
+    <button class="nav-btn ghost" id="prevBtn">← Prev</button>
+    <div class="dots" id="dots"></div>
+    <span class="hint">use ← → arrow keys</span>
+    <button class="nav-btn" id="nextBtn">Next →</button>
+  </div>
+</div>
+
+<script>
+  // ===== QUIZ DATA =====
+  const quizPart1 = [
+    { q: "What kind of value does a switch statement compare?", opts: ["Only Strings","One variable against fixed values","Two variables to each other","A range of values"], correct: 1, exp: "switch compares a single variable's value against a set of fixed case labels — not ranges or two variables at once." },
+    { q: "What happens if you omit 'break' after a case?", opts: ["Compile error","Execution falls through to the next case","The switch exits early","Nothing runs"], correct: 1, exp: "Without break, execution continues into the next case's code, running it too — this is called fall-through." },
+    { q: "What does 'default' in a switch do?", opts: ["Runs first always","Runs if no case matches","Causes an error","Runs after every case"], correct: 1, exp: "default is the fallback block, similar to else — it runs only when none of the case values match." },
+    { q: "Can two case labels share the same block of code?", opts: ["No, never","Yes, by stacking case labels with no code between them","Only with break","Only in loops"], correct: 1, exp: "Stacking case labels (e.g. case 6: case 7:) with no code between lets multiple values share one block intentionally." },
+    { q: "Which data types can a switch statement use?", opts: ["Only int","int, char, String, enums","Only boolean","Only arrays"], correct: 1, exp: "Java's switch supports int, char, String, and enum types (among a few others) as the compared value." }
+  ];
+  const quizPart2 = [
+    { q: "Which loop is best when you know the exact number of repetitions?", opts: ["while","for","do-while","None of these"], correct: 1, exp: "for loops bundle the start, condition, and update in one line, making them ideal for a known repeat count." },
+    { q: "When does a while loop check its condition?", opts: ["After the body runs","Before the body runs","Never","Only once"], correct: 1, exp: "while checks the condition before each iteration — if false immediately, the body never executes." },
+    { q: "What guarantees a do-while loop's body runs at least once?", opts: ["It checks the condition after the body","It has no condition","It always loops twice","It uses break automatically"], correct: 0, exp: "do-while checks its condition after running the body, so the body always executes at least one time regardless of the condition." },
+    { q: "What causes an infinite while loop?", opts: ["Using break","Forgetting to update the condition variable","Using a for loop instead","Using curly braces"], correct: 1, exp: "If the variable controlling the while condition is never updated inside the loop, the condition stays true forever." },
+    { q: "In 'for (int i = 1; i <= 5; i++)', how many times does it run?", opts: ["4","5","6","Infinite"], correct: 1, exp: "i takes values 1, 2, 3, 4, 5 — five iterations total, since the loop stops once i > 5." }
+  ];
+  const quizPart3 = [
+    { q: "What does 'break' do inside a loop?", opts: ["Skips to the next iteration","Exits the loop entirely","Pauses the loop","Restarts the loop"], correct: 1, exp: "break immediately terminates the loop, regardless of the loop's condition." },
+    { q: "What does 'continue' do inside a loop?", opts: ["Exits the loop","Skips the rest of the current iteration only","Stops the program","Restarts from i = 0"], correct: 1, exp: "continue skips whatever code remains in the current iteration and jumps straight to the next one." },
+    { q: "In a nested loop, how many times does the inner loop run in total?", opts: ["Same as the outer loop","Once per outer iteration, fully each time","Only once total","Zero times"], correct: 1, exp: "The inner loop completes its full run for every single iteration of the outer loop." },
+    { q: "For this: for(i=1;i<=10;i++){ if(i==6) break; if(i%2==0) continue; print(i); } — what prints?", opts: ["1 3 5","1 2 3 4 5","2 4","1 3 5 7 9"], correct: 0, exp: "break stops the loop entirely at i=6, so only i=1 to 5 are considered; continue skips even numbers, leaving 1, 3, 5." },
+    { q: "Which loop type is most natural for printing a triangle number pattern?", opts: ["Single for loop","Nested for loops","Single while loop","Switch statement"], correct: 1, exp: "Patterns need two dimensions — rows and columns — which is exactly what nested loops (outer for rows, inner for columns) provide." }
+  ];
+
+  function renderQuiz(containerId, questions, scoreId, startNum){
+    const container = document.getElementById(containerId);
+    let score = 0;
+    questions.forEach((item, qi) => {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'quiz-q';
+      const head = document.createElement('div');
+      head.className = 'qhead';
+      head.innerHTML = `<span class="qnum">Q${startNum + qi}</span>`;
+      qDiv.appendChild(head);
+      const qText = document.createElement('div');
+      qText.className = 'qtext';
+      qText.textContent = item.q;
+      qDiv.appendChild(qText);
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'options';
+      const explainDiv = document.createElement('div');
+      explainDiv.className = 'qexplain';
+      explainDiv.textContent = item.exp;
+
+      let answered = false;
+      item.opts.forEach((optText, oi) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt';
+        btn.textContent = optText;
+        btn.addEventListener('click', () => {
+          if(answered) return;
+          answered = true;
+          const allOpts = optsDiv.querySelectorAll('.opt');
+          allOpts.forEach(o => o.classList.add('disabled'));
+          if(oi === item.correct){
+            btn.classList.add('correct');
+            score++;
+          } else {
+            btn.classList.add('wrong');
+            allOpts[item.correct].classList.add('correct');
+          }
+          explainDiv.classList.add('show');
+          document.getElementById(scoreId).textContent = score;
+          updateTotalScore();
+        });
+        optsDiv.appendChild(btn);
+      });
+
+      qDiv.appendChild(optsDiv);
+      qDiv.appendChild(explainDiv);
+      container.appendChild(qDiv);
+    });
+  }
+
+  function updateTotalScore(){
+    const p1 = parseInt(document.getElementById('score-part1').textContent) || 0;
+    const p2 = parseInt(document.getElementById('score-part2').textContent) || 0;
+    const p3 = parseInt(document.getElementById('score-part3').textContent) || 0;
+    document.getElementById('score-total').textContent = p1 + p2 + p3;
+  }
+
+  renderQuiz('quiz-part1', quizPart1, 'score-part1', 1);
+  renderQuiz('quiz-part2', quizPart2, 'score-part2', 6);
+  renderQuiz('quiz-part3', quizPart3, 'score-part3', 11);
+
+  // ===== SLIDE NAVIGATION =====
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const dotsContainer = document.getElementById('dots');
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => goTo(i));
+    dotsContainer.appendChild(dot);
+  });
+  const dots = document.querySelectorAll('.dot');
+
+  const counter = document.getElementById('counter');
+  const trackFill = document.getElementById('trackFill');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function goTo(index){
+    if(index < 0 || index >= total) return;
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = index;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+    counter.textContent = String(current+1).padStart(2,'0') + ' / ' + total;
+    trackFill.style.width = ((current+1)/total*100) + '%';
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowRight') goTo(current + 1);
+    if(e.key === 'ArrowLeft') goTo(current - 1);
+  });
+
+  goTo(0);
+</script>
+
+</body>
+</html>
